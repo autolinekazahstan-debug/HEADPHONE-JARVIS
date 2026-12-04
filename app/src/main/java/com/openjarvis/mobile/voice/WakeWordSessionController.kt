@@ -7,7 +7,7 @@ package com.openjarvis.mobile.voice
  * Time values must use a monotonic clock (SystemClock.elapsedRealtime()).
  */
 class WakeWordSessionController(
-    private val wakeWord: String = "джарвис",
+    private val wakeWord: String = "братуха",
     private val commandWindowMs: Long = 120_000L
 ) {
     enum class State { IDLE, WAITING_FOR_COMMAND }
@@ -63,7 +63,7 @@ class WakeWordSessionController(
         val normalized = normalize(phrase)
         if (normalized.isEmpty()) return Event(EventType.IGNORED)
         val words = normalized.split(" ")
-        val wakeWords = setOf(normalize(wakeWord), "джарвис", "jarvis")
+        val wakeWords = setOf(normalize(wakeWord))
         val wakeIndex = words.indexOfFirst { it in wakeWords }
         if (wakeIndex < 0) return Event(EventType.IGNORED)
         if (words.take(wakeIndex).any { it !in greetingWords }) return Event(EventType.IGNORED)

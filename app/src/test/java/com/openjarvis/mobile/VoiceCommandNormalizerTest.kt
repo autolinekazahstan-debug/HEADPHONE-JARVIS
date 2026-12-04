@@ -205,4 +205,19 @@ class OttPlayerChannelVoiceCommandsTest {
         assertEquals(VoiceCommandAction.NEXT_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Переключи на следующий канал")))
         assertEquals(VoiceCommandAction.PREVIOUS_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Предыдущий телеканал")))
     }
+
+    @Test
+    fun headphonePauseAndResumePhrasesNormalizeToMediaCommands() {
+        listOf("пауза", "поставь на паузу", "останови воспроизведение").forEach {
+            val action = VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(it))
+            assertEquals(VoiceCommandAction.STOP, action)
+            assertTrue(HeadphoneCommandPolicy.allows(action))
+        }
+        listOf("продолжай", "продолжить", "сними с паузы").forEach {
+            val action = VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(it))
+            assertEquals(VoiceCommandAction.PLAY, action)
+            assertTrue(HeadphoneCommandPolicy.allows(action))
+        }
+    }
+
 }

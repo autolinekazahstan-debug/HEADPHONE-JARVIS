@@ -198,7 +198,7 @@ class VoiceListeningService : Service() {
             recognized,
             android.os.SystemClock.elapsedRealtime()
         ) { phrase ->
-            VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(phrase)) != null
+            HeadphoneCommandPolicy.allows(VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(phrase)))
         } ?: return
         when (event.type) {
             WakeWordSessionController.EventType.WAKE_WORD_DETECTED -> {
@@ -324,7 +324,9 @@ class VoiceListeningService : Service() {
     }
 
     private fun executeCommand(command: String): String {
-        return when (VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(command))) {
+        val action = VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(command))
+        if (!HeadphoneCommandPolicy.allows(action)) return "Эта команда не входит в профиль HEADPHONE JARVIS."
+        return when (action) {
             VoiceCommandAction.VOLUME_UP -> adjustVolume(AudioManager.ADJUST_RAISE)
             VoiceCommandAction.VOLUME_DOWN -> adjustVolume(AudioManager.ADJUST_LOWER)
             VoiceCommandAction.SOUND_ON -> setMute(false)

@@ -101,7 +101,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         Text("ГОЛОСОВОЙ ПОМОЩНИК ДЛЯ НАУШНИКОВ", color = Color(0xFFFF3B35), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Text("ГОЛОСОВОЙ АССИСТЕНТ", color = Color.White, fontSize = 18.sp)
                         Spacer(Modifier.height(8.dp))
-                        Text("Голосовое управление магнитолой и телефоном", color = Color(0xFF9DB5CC))
+                        Text("Голосовое управление музыкой в Bluetooth-наушниках", color = Color(0xFF9DB5CC))
                         Spacer(Modifier.height(26.dp))
                         Card(
                             modifier = Modifier.fillMaxWidth(),

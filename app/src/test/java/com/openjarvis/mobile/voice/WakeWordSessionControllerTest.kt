@@ -48,7 +48,7 @@ class WakeWordSessionControllerTest {
     }
 
     @Test
-    fun greetingBeforeLatinJarvisAndCommandExecutesInOnePhrase() {
+    fun greetingBeforeBratuhaAndCommandExecutesInOnePhrase() {
         val controller = WakeWordSessionController()
         val event = controller.onUtterance("Привет, Братуха, включи музыку", 500L)
         assertEquals(WakeWordSessionController.EventType.COMMAND_READY, event.type)
@@ -57,7 +57,7 @@ class WakeWordSessionControllerTest {
     }
 
     @Test
-    fun latinJarvisAloneOpensSession() {
+    fun bratuhaAloneOpensSession() {
         val controller = WakeWordSessionController()
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
             controller.onUtterance("Братуха", 500L).type)
@@ -87,6 +87,18 @@ class WakeWordSessionControllerTest {
         val event = controller.onUtterance("Джарвис открой калькулятор", 1_000L) { false }
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED, event.type)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
+    }
+
+    @Test
+    fun legacyJarvisWakeWordsDoNotActivateAssistant() {
+        val controller = WakeWordSessionController()
+        assertEquals(WakeWordSessionController.EventType.IGNORED,
+            controller.onUtterance("Джарвис", 500L).type)
+        assertEquals(WakeWordSessionController.EventType.IGNORED,
+            controller.onUtterance("Jarvis", 1_000L).type)
+        assertEquals(WakeWordSessionController.State.IDLE, controller.state)
+        assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
+            controller.onUtterance("Братуха", 1_500L).type)
     }
 
     @Test

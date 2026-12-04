@@ -208,11 +208,14 @@ class OttPlayerChannelVoiceCommandsTest {
 
     @Test
     fun headphonePauseAndResumePhrasesNormalizeToMediaCommands() {
-        listOf("пауза", "поставь на паузу", "останови воспроизведение").forEach {
+        listOf("пауза", "поставь на паузу").forEach {
             val action = VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(it))
-            assertEquals(VoiceCommandAction.STOP, action)
+            assertEquals(VoiceCommandAction.MUSIC_OFF, action)
             assertTrue(HeadphoneCommandPolicy.allows(action))
         }
+        val stopAction = VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("останови воспроизведение"))
+        assertEquals(VoiceCommandAction.STOP, stopAction)
+        assertTrue(HeadphoneCommandPolicy.allows(stopAction))
         listOf("продолжай", "продолжить", "сними с паузы").forEach {
             val action = VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(it))
             assertEquals(VoiceCommandAction.PLAY, action)

@@ -36,12 +36,12 @@ object BluetoothMicRouter {
             }
             // SCO/BLE routing is asynchronous on many Android builds.
             var btInput: AudioDeviceInfo? = null
-            repeat(15) {
+            for (attempt in 0 until 15) {
                 btInput = audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
                     it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                         (Build.VERSION.SDK_INT >= 31 && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
                 }
-                if (btInput != null) return@repeat
+                if (btInput != null) break
                 Thread.sleep(100)
             }
             val input = btInput ?: run {

@@ -308,9 +308,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun startWakeWordService() {
-        if (android.os.Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
-            // Overlay is optional for headphones; the persistent notification remains the status surface.
-        }
         if (!offlineAsr.isReady()) {
             respond("Встроенная русская модель ещё подготавливается. Подожди немного и нажми запуск ещё раз.")
             return

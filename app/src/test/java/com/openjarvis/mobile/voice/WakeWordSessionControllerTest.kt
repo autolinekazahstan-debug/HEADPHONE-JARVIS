@@ -31,12 +31,12 @@ class WakeWordSessionControllerTest {
     }
 
     @Test
-    fun commandRefreshesTenSecondInactivityDeadline() {
+    fun commandRefreshesTwoMinuteInactivityDeadline() {
         val controller = WakeWordSessionController()
         controller.onUtterance("Jarvis", 1_000L)
         controller.onUtterance("Включи музыку", 5_000L)
-        assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(14_999L).type)
-        assertEquals(WakeWordSessionController.EventType.COMMAND_WINDOW_EXPIRED, controller.tick(15_000L).type)
+        assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(124_999L).type)
+        assertEquals(WakeWordSessionController.EventType.COMMAND_WINDOW_EXPIRED, controller.tick(125_000L).type)
         assertEquals(WakeWordSessionController.State.IDLE, controller.state)
     }
 

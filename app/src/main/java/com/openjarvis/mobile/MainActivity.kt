@@ -126,12 +126,12 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         ) {
                             Button(onClick = {
                                 assistantLanguage = "ru"
-                                getSharedPreferences("car_jarvis_settings", MODE_PRIVATE).edit().putString("assistant_language", "ru").apply()
+                                getSharedPreferences("headphone_jarvis_settings", MODE_PRIVATE).edit().putString("assistant_language", "ru").apply()
                                 statusText = "Язык ответов: русский"
                             }, modifier = Modifier.weight(1f)) { Text(if (assistantLanguage == "ru") "✓ РУССКИЙ" else "РУССКИЙ") }
                             Button(onClick = {
                                 assistantLanguage = "kk"
-                                getSharedPreferences("car_jarvis_settings", MODE_PRIVATE).edit().putString("assistant_language", "kk").apply()
+                                getSharedPreferences("headphone_jarvis_settings", MODE_PRIVATE).edit().putString("assistant_language", "kk").apply()
                                 statusText = "Жауап тілі: қазақша"
                             }, modifier = Modifier.weight(1f)) { Text(if (assistantLanguage == "kk") "✓ ҚАЗАҚША" else "ҚАЗАҚША") }
                         }

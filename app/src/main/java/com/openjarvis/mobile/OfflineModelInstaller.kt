@@ -281,7 +281,7 @@ class OfflineModelInstaller(context: Context) {
                 require(File(directory, "encoder.int8.onnx").length() > 10L * 1024L * 1024L)
                 require(File(directory, "decoder.onnx").length() > 500L * 1024L)
                 require(File(directory, "joiner.int8.onnx").length() > 100L * 1024L)
-                require(File(directory, "tokens.txt").length() > 1000L)
+                require(File(directory, "tokens.txt").length() > 500L) { "Словарь фонем Denis повреждён или неполон" }
                 require(File(directory, "silero_vad.onnx").length() in 100_000L..10_000_000L)
             }
             OfflineModelPackage.RUSSIAN_TTS -> {

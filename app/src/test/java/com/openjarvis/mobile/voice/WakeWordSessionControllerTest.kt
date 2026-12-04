@@ -121,7 +121,7 @@ class WakeWordSessionControllerTest {
     @Test
     fun phraseAtExactDeadlineIsNotTreatedAsCommand() {
         val controller = WakeWordSessionController(commandWindowMs = 7_000L)
-        controller.onUtterance("Джарвис", 1_000L)
+        controller.onUtterance("Братуха", 1_000L)
         val lateCommand = controller.onUtterance("Включи YouTube", 8_000L)
         assertEquals(WakeWordSessionController.EventType.IGNORED, lateCommand.type)
         assertNull(lateCommand.command)
@@ -153,16 +153,16 @@ class WakeWordSessionControllerTest {
     @Test
     fun wakeWordCanStartNewSessionAfterTimeout() {
         val controller = WakeWordSessionController(commandWindowMs = 7_000L)
-        controller.onUtterance("Джарвис", 1_000L)
+        controller.onUtterance("Братуха", 1_000L)
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
-            controller.onUtterance("Джарвис", 8_000L).type)
+            controller.onUtterance("Братуха", 8_000L).type)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
     }
 
     @Test
     fun defaultSessionWaitsTwoMinutesAndEachCommandRefreshesDeadline() {
         val controller = WakeWordSessionController()
-        controller.onUtterance("Джарвис", 1_000L)
+        controller.onUtterance("Братуха", 1_000L)
         assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(120_999L).type)
         controller.onUtterance("Включи музыку", 60_000L) { true }
         assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(179_999L).type)

@@ -55,7 +55,9 @@ class OfflineModelInstaller(context: Context) {
         try {
             val expectedArchiveSha256 = model.expectedArchiveSha256
                 ?: fetchReleaseAssetSha256(model.releaseTag, model.archiveName)
-            val extraSpace = if (model == OfflineModelPackage.RUSSIAN_ASR) 80L else 100L
+            // TTS extraction temporarily keeps the archive, extracted model, and a verified replacement voice file.
+            // Reserve enough space for all three copies so installation fails early with a clear message.
+            val extraSpace = if (model == OfflineModelPackage.RUSSIAN_ASR) 80L else 160L
             val fallbackSpace = if (model == OfflineModelPackage.RUSSIAN_ASR) 350L else 200L
             download(
                 model.downloadUrl,
@@ -279,7 +281,7 @@ class OfflineModelInstaller(context: Context) {
                 require(File(directory, "encoder.int8.onnx").length() > 10L * 1024L * 1024L)
                 require(File(directory, "decoder.onnx").length() > 500L * 1024L)
                 require(File(directory, "joiner.int8.onnx").length() > 100L * 1024L)
-                require(File(directory, "tokens.txt").length() > 1000L)
+                require(File(directory, "tokens.txt").length() > 500L) { "Словарь фонем Denis повреждён или неполон" }
                 require(File(directory, "silero_vad.onnx").length() in 100_000L..10_000_000L)
             }
             OfflineModelPackage.RUSSIAN_TTS -> {

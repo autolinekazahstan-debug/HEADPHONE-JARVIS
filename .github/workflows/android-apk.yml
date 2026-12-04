@@ -82,6 +82,9 @@ jobs:
           echo "efa4c18e0b5e32b81d1b6df36b9d312831e5d545200e27848ef926a4cd930300  /tmp/denis-voice-check/denis.tar.bz2" | sha256sum --check -
           bzip2 -t /tmp/denis-voice-check/denis.tar.bz2
 
+      - name: Bundle pinned Russian Denis TTS voice into APK
+        run: bash scripts/fetch_russian_tts_model.sh
+
       - name: Download pinned sherpa-onnx Android runtime
         run: bash scripts/fetch_sherpa_onnx.sh
 

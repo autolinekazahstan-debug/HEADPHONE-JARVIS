@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     private val bluetoothPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (!granted) statusText = "Bluetooth-разрешение не выдано. Будет использован доступный микрофон телефона."
+            if (!granted) statusText = "Bluetooth-разрешение не выдано. Bluetooth-микрофон недоступен; микрофон телефона не будет использоваться."
             continueStartWakeWordService()
         }
 
@@ -101,7 +101,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         Text("ГОЛОСОВОЙ ПОМОЩНИК ДЛЯ НАУШНИКОВ", color = Color(0xFFFF3B35), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         Text("ГОЛОСОВОЙ АССИСТЕНТ", color = Color.White, fontSize = 18.sp)
                         Spacer(Modifier.height(8.dp))
-                        Text("Голосовое управление магнитолой и телефоном", color = Color(0xFF9DB5CC))
+                        Text("Голосовое управление музыкой в Bluetooth-наушниках", color = Color(0xFF9DB5CC))
                         Spacer(Modifier.height(26.dp))
                         Card(
                             modifier = Modifier.fillMaxWidth(),
@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         Spacer(Modifier.height(22.dp))
                         Text("ГОЛОСОВОЕ УПРАВЛЕНИЕ БЕЗ КЛЮЧЕЙ", color = Color(0xFF75D7FF), fontSize = 12.sp)
                         Text(
-                            "Русское офлайн-распознавание уже встроено в APK. Интернет и ручная загрузка модели не нужны; выполнение отдельных действий зависит от Android, разрешений и возможностей магнитолы.",
+                            "Русское офлайн-распознавание и голос Денис встроены в APK. Интернет и ручная загрузка голосовых моделей не нужны; выполнение отдельных действий зависит от Android, разрешений и возможностей устройства.",
                             color = Color(0xFF9DB5CC),
                             fontSize = 13.sp
                         )
@@ -156,7 +156,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                 listOf(
                                     "Следующая песня", "Предыдущая песня",
                                     "Увеличить громкость", "Уменьшить громкость",
-                                    "Воспроизвести", "Остановить воспроизведение",
+                                    "Воспроизвести", "Продолжай", "Пауза", "Остановить воспроизведение",
                                     "Включить Bluetooth музыку", "Выключить Bluetooth музыку"
                                 ).mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\n"),
                                 color = Color.White,
@@ -166,14 +166,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         }
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            "После запуска можно заблокировать телефон. Служба продолжит ждать слово «Джарвис» в фоне. После пробуждения произнеси команду; в короткой активной сессии имя повторять не нужно.",
+                            "После включения прослушивания можно заблокировать телефон. Служба будет ждать слово «Братуха» через микрофон наушников. После ответа «Да, сэр» можно отдавать команды 2 минуты без повторного обращения; каждая команда продлевает ожидание ещё на 2 минуты.",
                             color = Color(0xFFB8CDE0),
                             fontSize = 14.sp,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(12.dp))
                         Button(onClick = { startVoiceInput() }, modifier = Modifier.fillMaxWidth()) {
-                            Text("ВКЛЮЧИТЬ ФОНОВОГО ДЖАРВИСА")
+                            Text("ВКЛЮЧИТЬ ФОНОВОЕ ПРОСЛУШИВАНИЕ")
                         }
                         OutlinedButton(
                             onClick = {
@@ -184,12 +184,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         ) { Text("ОСТАНОВИТЬ ПРОСЛУШИВАНИЕ") }
                         Spacer(Modifier.height(10.dp))
                         Text(modelInstallStatus, color = Color(0xFF9DB5CC), fontSize = 12.sp)
-                        OutlinedButton(
-                            onClick = { installOfflineModel(OfflineModelPackage.RUSSIAN_TTS) },
-                            enabled = !modelInstallBusy,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("ЗАГРУЗИТЬ РУССКИЙ ГОЛОС") }
-                        Spacer(Modifier.height(10.dp))
                         OutlinedButton(
                             onClick = {
                                 statusText = "Открой специальный доступ Jarvis и включи службу вручную"
@@ -231,13 +225,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     private fun offlineModelsStatus(): String {
         val asr = if (offlineAsr.isReady()) "русское распознавание встроено и готово" else "встроенная русская модель ещё готовится"
-        val tts = if (offlineTts.isReady()) "голос Piper готов" else "ответ системным голосом Android"
+        val tts = if (offlineTts.isReady()) "русский голос Денис встроен и готов" else "подготовка встроенного русского голоса"
         return "$asr • $tts"
     }
 
     private fun prepareBundledAsr() {
         if (offlineAsr.isReady()) {
             modelInstallStatus = offlineModelsStatus()
+            prepareBundledTts()
             return
         }
         modelInstallBusy = true
@@ -248,6 +243,26 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 modelInstallStatus = result.fold(
                     onSuccess = { if (it) offlineModelsStatus() else "Не удалось подготовить встроенную русскую модель" },
                     onFailure = { "Ошибка подготовки встроенной модели: ${it.message ?: "неизвестная ошибка"}" }
+                )
+                prepareBundledTts()
+            }
+        }.start()
+    }
+
+    private fun prepareBundledTts() {
+        if (offlineTts.isReady()) {
+            modelInstallStatus = offlineModelsStatus()
+            return
+        }
+        modelInstallBusy = true
+        modelInstallStatus = "Установка встроенного русского голоса..."
+        Thread {
+            val result = runCatching { offlineTts.installBundledModel() }
+            mainHandler.post {
+                modelInstallBusy = false
+                modelInstallStatus = result.fold(
+                    onSuccess = { if (it) offlineModelsStatus() else "Не удалось подготовить встроенный русский голос" },
+                    onFailure = { "Ошибка подготовки русского голоса: ${it.message ?: "неизвестная ошибка"}" }
                 )
             }
         }.start()

@@ -1,0 +1,66 @@
+package com.openjarvis.mobile
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.AudioRecord
+import android.os.Build
+
+/** Best-effort Bluetooth SCO/BLE headset microphone routing. */
+object BluetoothMicRouter {
+    private var previousMode: Int? = null
+    private var communicationDeviceSet = false
+    private var legacyScoStarted = false
+
+    @Suppress("DEPRECATION")
+    @Synchronized
+    fun prepare(context: Context, recorder: AudioRecord): String {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val hasPermission = Build.VERSION.SDK_INT < 31 ||
+            context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+        if (!hasPermission) return "Bluetooth-разрешение отсутствует; используется микрофон телефона."
+        return try {
+            val btInput = audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
+                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                    (Build.VERSION.SDK_INT >= 31 && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+            } ?: return "Bluetooth-микрофон не обнаружен; используется микрофон телефона."
+            previousMode = audio.mode
+            audio.mode = AudioManager.MODE_IN_COMMUNICATION
+            if (Build.VERSION.SDK_INT >= 31) {
+                val output = audio.availableCommunicationDevices.firstOrNull {
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                }
+                if (output != null) communicationDeviceSet = audio.setCommunicationDevice(output)
+            } else {
+                audio.startBluetoothSco()
+                audio.isBluetoothScoOn = true
+                legacyScoStarted = true
+            }
+            if (recorder.setPreferredDevice(btInput)) "Выбран микрофон Bluetooth-гарнитуры."
+            else "Android не подтвердил Bluetooth-вход; используется доступный микрофон."
+        } catch (_: SecurityException) {
+            "Нет доступа к Bluetooth-гарнитуре; используется микрофон телефона."
+        } catch (_: Throwable) {
+            "Не удалось переключить Bluetooth-микрофон; используется микрофон телефона."
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    @Synchronized
+    fun release(context: Context) {
+        val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 31 && communicationDeviceSet) audio.clearCommunicationDevice()
+            if (Build.VERSION.SDK_INT < 31 && legacyScoStarted) {
+                audio.isBluetoothScoOn = false
+                audio.stopBluetoothSco()
+            }
+            previousMode?.let { audio.mode = it }
+        }
+        previousMode = null
+        communicationDeviceSet = false
+        legacyScoStarted = false
+    }
+}

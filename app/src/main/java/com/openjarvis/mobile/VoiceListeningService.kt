@@ -145,7 +145,7 @@ class VoiceListeningService : Service() {
                 "Android не запустил запись с микрофона"
             }
             val activeRoute = BluetoothMicRouter.confirmActiveRoute(audio)
-            updateNotification("Слушаю слово «Джарвис». $bluetoothRoute $activeRoute")
+            updateNotification("Слушаю слово «Братуха». $bluetoothRoute $activeRoute")
             val pcm = ShortArray(FRAME_SIZE)
             while (running.get()) {
                 var offset = 0
@@ -162,7 +162,7 @@ class VoiceListeningService : Service() {
                 val sessionEvent = wakeController?.tick(now)
                 if (sessionEvent?.type == WakeWordSessionController.EventType.COMMAND_WINDOW_EXPIRED) {
                     overlay.hide()
-                    updateNotification(if (isKazakh()) "«Джарвис» сөзін күтемін" else "Ожидаю слово «Джарвис»")
+                    updateNotification(if (isKazakh()) "«Братуха» сөзін күтемін" else "Ожидаю слово «Братуха»")
                     // Return silently to wake-word standby; do not interrupt music with a farewell.
                 }
                 val frame = FloatArray(FRAME_SIZE) { pcm[it] / 32768.0f }
@@ -197,7 +197,7 @@ class VoiceListeningService : Service() {
             // can start the next session without opening the app or pressing a button.
             wakeController?.reset()
             if (::overlay.isInitialized) overlay.hide()
-            updateNotification(if (isKazakh()) "«Джарвис» сөзін күтемін" else "Ожидаю слово «Джарвис»")
+            updateNotification(if (isKazakh()) "«Братуха» сөзін күтемін" else "Ожидаю слово «Братуха»")
             return
         }
         val event = wakeController?.onUtterance(

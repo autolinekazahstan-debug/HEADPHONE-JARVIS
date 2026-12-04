@@ -146,4 +146,16 @@ class WakeWordSessionControllerTest {
             controller.onUtterance("Джарвис", 8_000L).type)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
     }
+
+    @Test
+    fun defaultSessionWaitsTwoMinutesAndEachCommandRefreshesDeadline() {
+        val controller = WakeWordSessionController()
+        controller.onUtterance("Джарвис", 1_000L)
+        assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(120_999L).type)
+        controller.onUtterance("Включи музыку", 60_000L) { true }
+        assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(179_999L).type)
+        assertEquals(WakeWordSessionController.EventType.COMMAND_WINDOW_EXPIRED, controller.tick(180_000L).type)
+        assertEquals(WakeWordSessionController.State.IDLE, controller.state)
+    }
+
 }

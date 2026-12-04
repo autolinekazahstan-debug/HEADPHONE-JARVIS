@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     private val bluetoothPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (!granted) statusText = "Bluetooth-разрешение не выдано. Будет использован доступный микрофон телефона."
+            if (!granted) statusText = "Bluetooth-разрешение не выдано. Bluetooth-микрофон недоступен; микрофон телефона не будет использоваться."
             continueStartWakeWordService()
         }
 
@@ -156,7 +156,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                                 listOf(
                                     "Следующая песня", "Предыдущая песня",
                                     "Увеличить громкость", "Уменьшить громкость",
-                                    "Воспроизвести", "Остановить воспроизведение",
+                                    "Воспроизвести", "Продолжай", "Пауза", "Остановить воспроизведение",
                                     "Включить Bluetooth музыку", "Выключить Bluetooth музыку"
                                 ).mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\n"),
                                 color = Color.White,
@@ -166,7 +166,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         }
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            "После запуска можно заблокировать телефон. Служба продолжит ждать слово «Джарвис» в фоне. После пробуждения произнеси команду; в короткой активной сессии имя повторять не нужно.",
+                            "После запуска можно заблокировать телефон. Служба продолжит ждать слово «Джарвис» через микрофон наушников. После пробуждения можно отдавать команды 2 минуты без повторного обращения; каждая команда продлевает ожидание ещё на 2 минуты.",
                             color = Color(0xFFB8CDE0),
                             fontSize = 14.sp,
                             modifier = Modifier.fillMaxWidth()

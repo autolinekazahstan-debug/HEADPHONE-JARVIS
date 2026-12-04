@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         Spacer(Modifier.height(22.dp))
                         Text("ГОЛОСОВОЕ УПРАВЛЕНИЕ БЕЗ КЛЮЧЕЙ", color = Color(0xFF75D7FF), fontSize = 12.sp)
                         Text(
-                            "Русское офлайн-распознавание уже встроено в APK. Интернет и ручная загрузка модели не нужны; выполнение отдельных действий зависит от Android, разрешений и возможностей магнитолы.",
+                            "Русское офлайн-распознавание и голос Денис встроены в APK. Интернет и ручная загрузка голосовых моделей не нужны; выполнение отдельных действий зависит от Android, разрешений и возможностей устройства.",
                             color = Color(0xFF9DB5CC),
                             fontSize = 13.sp
                         )
@@ -185,12 +185,6 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         Spacer(Modifier.height(10.dp))
                         Text(modelInstallStatus, color = Color(0xFF9DB5CC), fontSize = 12.sp)
                         OutlinedButton(
-                            onClick = { installOfflineModel(OfflineModelPackage.RUSSIAN_TTS) },
-                            enabled = !modelInstallBusy,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("ЗАГРУЗИТЬ РУССКИЙ ГОЛОС") }
-                        Spacer(Modifier.height(10.dp))
-                        OutlinedButton(
                             onClick = {
                                 statusText = "Открой специальный доступ Jarvis и включи службу вручную"
                                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -231,7 +225,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     private fun offlineModelsStatus(): String {
         val asr = if (offlineAsr.isReady()) "русское распознавание встроено и готово" else "встроенная русская модель ещё готовится"
-        val tts = if (offlineTts.isReady()) "голос Piper готов" else "ответ системным голосом Android"
+        val tts = if (offlineTts.isReady()) "русский голос Денис встроен и готов" else "подготовка встроенного русского голоса"
         return "$asr • $tts"
     }
 
@@ -248,6 +242,26 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 modelInstallStatus = result.fold(
                     onSuccess = { if (it) offlineModelsStatus() else "Не удалось подготовить встроенную русскую модель" },
                     onFailure = { "Ошибка подготовки встроенной модели: ${it.message ?: "неизвестная ошибка"}" }
+                )
+                prepareBundledTts()
+            }
+        }.start()
+    }
+
+    private fun prepareBundledTts() {
+        if (offlineTts.isReady()) {
+            modelInstallStatus = offlineModelsStatus()
+            return
+        }
+        modelInstallBusy = true
+        modelInstallStatus = "Установка встроенного русского голоса..."
+        Thread {
+            val result = runCatching { offlineTts.installBundledModel() }
+            mainHandler.post {
+                modelInstallBusy = false
+                modelInstallStatus = result.fold(
+                    onSuccess = { if (it) offlineModelsStatus() else "Не удалось подготовить встроенный русский голос" },
+                    onFailure = { "Ошибка подготовки русского голоса: ${it.message ?: "неизвестная ошибка"}" }
                 )
             }
         }.start()

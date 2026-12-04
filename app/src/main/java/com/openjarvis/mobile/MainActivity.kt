@@ -166,14 +166,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         }
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            "После запуска можно заблокировать телефон. Служба продолжит ждать слово «Джарвис» через микрофон наушников. После пробуждения можно отдавать команды 2 минуты без повторного обращения; каждая команда продлевает ожидание ещё на 2 минуты.",
+                            "После включения прослушивания можно заблокировать телефон. Служба будет ждать слово «Братуха» через микрофон наушников. После ответа «Да, сэр» можно отдавать команды 2 минуты без повторного обращения; каждая команда продлевает ожидание ещё на 2 минуты.",
                             color = Color(0xFFB8CDE0),
                             fontSize = 14.sp,
                             modifier = Modifier.fillMaxWidth()
                         )
                         Spacer(Modifier.height(12.dp))
                         Button(onClick = { startVoiceInput() }, modifier = Modifier.fillMaxWidth()) {
-                            Text("ВКЛЮЧИТЬ ФОНОВОГО ДЖАРВИСА")
+                            Text("ВКЛЮЧИТЬ ФОНОВОЕ ПРОСЛУШИВАНИЕ")
                         }
                         OutlinedButton(
                             onClick = {

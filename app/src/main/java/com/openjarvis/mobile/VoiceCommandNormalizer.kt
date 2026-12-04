@@ -64,7 +64,7 @@ object VoiceCommandNormalizer {
     fun normalize(input: String): String {
         // Strip a spoken wake-word prefix even when ASR emits punctuation or extra spaces.
         val normalized = canonicalize(input)
-            .replace(Regex("^джарвис\\s+"), "")
+            .replace(Regex("^братуха\\s+"), "")
             .trim()
         return aliases[normalized] ?: normalized
     }

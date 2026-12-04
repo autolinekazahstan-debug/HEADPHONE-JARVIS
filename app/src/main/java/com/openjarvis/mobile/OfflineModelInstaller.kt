@@ -55,7 +55,9 @@ class OfflineModelInstaller(context: Context) {
         try {
             val expectedArchiveSha256 = model.expectedArchiveSha256
                 ?: fetchReleaseAssetSha256(model.releaseTag, model.archiveName)
-            val extraSpace = if (model == OfflineModelPackage.RUSSIAN_ASR) 80L else 100L
+            // TTS extraction temporarily keeps the archive, extracted model, and a verified replacement voice file.
+            // Reserve enough space for all three copies so installation fails early with a clear message.
+            val extraSpace = if (model == OfflineModelPackage.RUSSIAN_ASR) 80L else 160L
             val fallbackSpace = if (model == OfflineModelPackage.RUSSIAN_ASR) 350L else 200L
             download(
                 model.downloadUrl,

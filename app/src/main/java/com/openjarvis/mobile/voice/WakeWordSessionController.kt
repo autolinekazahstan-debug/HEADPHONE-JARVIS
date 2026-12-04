@@ -3,12 +3,12 @@ package com.openjarvis.mobile.voice
 /**
  * Wake-word session state machine.
  * A wake phrase opens a hands-free command session. Every recognized command
- * refreshes the inactivity deadline; only 10 seconds without a recognized command returns to standby.
+ * refreshes the inactivity deadline; only 120 seconds without a recognized command returns to standby.
  * Time values must use a monotonic clock (SystemClock.elapsedRealtime()).
  */
 class WakeWordSessionController(
     private val wakeWord: String = "джарвис",
-    private val commandWindowMs: Long = 10_000L
+    private val commandWindowMs: Long = 120_000L
 ) {
     enum class State { IDLE, WAITING_FOR_COMMAND }
     enum class EventType {

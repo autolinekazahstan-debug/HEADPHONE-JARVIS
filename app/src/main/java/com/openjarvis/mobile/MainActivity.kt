@@ -150,22 +150,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         OutlinedButton(
                             onClick = { showCommandList = !showCommandList },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text(if (showCommandList) "СКРЫТЬ СПИСОК КОМАНД" else "ПОКАЗАТЬ ВСЕ 37 КОМАНД") }
+                        ) { Text(if (showCommandList) "СКРЫТЬ КОМАНДЫ" else "ПОКАЗАТЬ КОМАНДЫ ДЛЯ НАУШНИКОВ") }
                         if (showCommandList) {
                             Text(
                                 listOf(
-                                    "Включить радио", "Включить Bluetooth музыку", "Включить телефон",
-                                    "Включить навигатор", "Выключить радио", "Выключить Bluetooth музыку",
-                                    "Выключить телефон", "Выключить навигатор", "Включить YouTube",
-                                    "Выключить YouTube", "Главный экран", "Разделение экрана",
-                                    "Предыдущая песня", "Следующая песня", "Увеличить громкость",
-                                    "Уменьшить громкость", "Воспроизвести", "Остановить воспроизведение",
-                                    "Выключить экран", "Включить экран", "Включить камеру",
-                                    "Выключить камеру", "Принять", "Отменить", "Включить звук",
-                                    "Выключить звук", "Увеличить яркость", "Уменьшить яркость",
-                                    "Максимальная яркость", "Минимальная яркость", "Давление в шинах",
-                                    "Включить музыку", "Выключить музыку", "Включить телевидение / OttPlayer",
-                                    "Включить кино (Zona / Лифт)", "Следующий канал (OttPlayer)", "Предыдущий канал (OttPlayer)"
+                                    "Следующая песня", "Предыдущая песня",
+                                    "Увеличить громкость", "Уменьшить громкость",
+                                    "Воспроизвести", "Остановить воспроизведение",
+                                    "Включить Bluetooth музыку", "Выключить Bluetooth музыку"
                                 ).mapIndexed { index, item -> "${index + 1}. $item" }.joinToString("\n"),
                                 color = Color.White,
                                 fontSize = 13.sp,
@@ -174,7 +166,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                         }
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            "После запуска можно выйти из CAR JARVIS VOICE и открыть карты, YouTube, OttPlayer или музыку. Служба продолжит ожидать фразу «Привет, Джарвис» в фоне. После пробуждения окно появится поверх текущего приложения; повторять имя перед каждой командой не нужно.",
+                            "После запуска можно заблокировать телефон. Служба продолжит ждать слово «Джарвис» в фоне. После пробуждения произнеси команду; в короткой активной сессии имя повторять не нужно.",
                             color = Color(0xFFB8CDE0),
                             fontSize = 14.sp,
                             modifier = Modifier.fillMaxWidth()
@@ -317,11 +309,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     private fun startWakeWordService() {
         if (android.os.Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
-            statusText = "Разреши CAR JARVIS VOICE показывать небольшое окно поверх приложений"
-            runCatching {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-            }.onFailure { respond("Не удалось открыть разрешение плавающего окна") }
-            return
+            // Overlay is optional for headphones; the persistent notification remains the status surface.
         }
         if (!offlineAsr.isReady()) {
             respond("Встроенная русская модель ещё подготавливается. Подожди немного и нажми запуск ещё раз.")

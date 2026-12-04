@@ -8,7 +8,7 @@ package com.openjarvis.mobile.voice
  */
 class WakeWordSessionController(
     private val wakeWord: String = "джарвис",
-    private val commandWindowMs: Long = 180_000L
+    private val commandWindowMs: Long = 10_000L
 ) {
     enum class State { IDLE, WAITING_FOR_COMMAND }
     enum class EventType {

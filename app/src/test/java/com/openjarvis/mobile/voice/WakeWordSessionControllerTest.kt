@@ -7,7 +7,7 @@ import org.junit.Test
 class WakeWordSessionControllerTest {
     @Test
     fun wakeWordOpensSessionAndFirstCommandKeepsItActive() {
-        val controller = WakeWordSessionController(commandWindowMs = 180_000L)
+        val controller = WakeWordSessionController(commandWindowMs = 10_000L)
         val wake = controller.onUtterance("Джарвис!", 1_000L)
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED, wake.type)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
@@ -26,17 +26,17 @@ class WakeWordSessionControllerTest {
         assertEquals("включи youtube",
             controller.onUtterance("Включи YouTube", 2_000L).command)
         assertEquals("увеличь громкость",
-            controller.onUtterance("Увеличь громкость", 20_000L).command)
+            controller.onUtterance("Увеличь громкость", 8_000L).command)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
     }
 
     @Test
-    fun commandRefreshesThreeMinuteInactivityDeadline() {
+    fun commandRefreshesTenSecondInactivityDeadline() {
         val controller = WakeWordSessionController()
         controller.onUtterance("Jarvis", 1_000L)
-        controller.onUtterance("Включи музыку", 100_000L)
-        assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(279_999L).type)
-        assertEquals(WakeWordSessionController.EventType.COMMAND_WINDOW_EXPIRED, controller.tick(280_000L).type)
+        controller.onUtterance("Включи музыку", 5_000L)
+        assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(14_999L).type)
+        assertEquals(WakeWordSessionController.EventType.COMMAND_WINDOW_EXPIRED, controller.tick(15_000L).type)
         assertEquals(WakeWordSessionController.State.IDLE, controller.state)
     }
 

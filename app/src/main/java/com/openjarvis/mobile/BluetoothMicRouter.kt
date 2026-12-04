@@ -22,10 +22,6 @@ object BluetoothMicRouter {
             context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
         if (!hasPermission) return "Bluetooth-разрешение отсутствует; используется микрофон телефона."
         return try {
-            val btInput = audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
-                it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                    (Build.VERSION.SDK_INT >= 31 && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
-            } ?: return "Bluetooth-микрофон не обнаружен; используется микрофон телефона."
             previousMode = audio.mode
             audio.mode = AudioManager.MODE_IN_COMMUNICATION
             if (Build.VERSION.SDK_INT >= 31) {
@@ -38,11 +34,30 @@ object BluetoothMicRouter {
                 audio.isBluetoothScoOn = true
                 legacyScoStarted = true
             }
-            if (recorder.setPreferredDevice(btInput)) "Выбран микрофон Bluetooth-гарнитуры."
-            else "Android не подтвердил Bluetooth-вход; используется доступный микрофон."
+            // SCO/BLE routing is asynchronous on many Android builds.
+            var btInput: AudioDeviceInfo? = null
+            repeat(15) {
+                btInput = audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        (Build.VERSION.SDK_INT >= 31 && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+                }
+                if (btInput != null) return@repeat
+                Thread.sleep(100)
+            }
+            val input = btInput ?: run {
+                release(context)
+                return "Bluetooth-микрофон не появился после переключения; используется микрофон телефона."
+            }
+            if (recorder.setPreferredDevice(input)) "Выбран микрофон Bluetooth-гарнитуры."
+            else {
+                release(context)
+                "Android не подтвердил Bluetooth-вход; используется микрофон телефона."
+            }
         } catch (_: SecurityException) {
+            release(context)
             "Нет доступа к Bluetooth-гарнитуре; используется микрофон телефона."
         } catch (_: Throwable) {
+            release(context)
             "Не удалось переключить Bluetooth-микрофон; используется микрофон телефона."
         }
     }

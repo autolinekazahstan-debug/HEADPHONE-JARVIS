@@ -204,8 +204,8 @@ class VoiceListeningService : Service() {
             WakeWordSessionController.EventType.WAKE_WORD_DETECTED -> {
                 updateNotification("Активная сессия: команды без повторного обращения")
                 if (overlay.hasPermission()) overlay.show(if (isKazakh()) "Тыңдап тұрмын" else "Слушаю")
-                else updateNotification(if (isKazakh()) "Қалқымалы терезеге рұқсат беріңіз" else "Разреши отображение поверх других окон для плавающего окна")
-                speak(if (isKazakh()) "Тыңдап тұрмын" else "Слушаю")
+                else updateNotification("Голосовая сессия активна")
+                speak(if (isKazakh()) "Иә, мырза" else "Да, сэр")
             }
             WakeWordSessionController.EventType.COMMAND_READY -> {
                 val command = event.command.orEmpty()

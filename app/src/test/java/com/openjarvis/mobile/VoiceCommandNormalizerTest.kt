@@ -201,8 +201,8 @@ class KazakhVoiceAliasesTest {
 
 class OttPlayerChannelVoiceCommandsTest {
     @Test fun channelCommandsRouteToDedicatedActions() {
-        assertEquals(VoiceCommandAction.NEXT_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Джарвис, следующий канал")))
-        assertEquals(VoiceCommandAction.PREVIOUS_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Джарвис, предыдущий канал")))
+        assertEquals(VoiceCommandAction.NEXT_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Братуха, следующий канал")))
+        assertEquals(VoiceCommandAction.PREVIOUS_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Братуха, предыдущий канал")))
         assertEquals(VoiceCommandAction.NEXT_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Переключи на следующий канал")))
         assertEquals(VoiceCommandAction.PREVIOUS_CHANNEL, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Предыдущий телеканал")))
     }

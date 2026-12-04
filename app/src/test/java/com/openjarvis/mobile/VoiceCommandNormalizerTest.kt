@@ -7,16 +7,16 @@ import org.junit.Test
 class VoiceCommandNormalizerTest {
     @Test
     fun goodbyePhraseIsRecognizedOnlyAsAStandalonePhrase() {
-        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Пока, Джарвис!"))
-        assertEquals(true, VoiceCommandNormalizer.isGoodbye("До свидания, Джарвис"))
-        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Джарвис, отдохни"))
-        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Отдохни, Джарвис"))
+        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Пока, Братуха!"))
+        assertEquals(true, VoiceCommandNormalizer.isGoodbye("До свидания, Братуха"))
+        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Братуха, отдохни"))
+        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Отдохни, Братуха"))
         assertEquals(true, VoiceCommandNormalizer.isGoodbye("Отдохни"))
-        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Привет, Джарвис, отдохни"))
-        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Сау бол, Джарвис"))
+        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Привет, Братуха, отдохни"))
+        assertEquals(true, VoiceCommandNormalizer.isGoodbye("Сау бол, Братуха"))
         assertEquals(false, VoiceCommandNormalizer.isGoodbye("Пока не выключай музыку"))
         assertEquals(false, VoiceCommandNormalizer.isGoodbye("Пока"))
-        assertEquals(false, VoiceCommandNormalizer.isGoodbye("Джарвис, отдохни музыку"))
+        assertEquals(false, VoiceCommandNormalizer.isGoodbye("Братуха, отдохни музыку"))
     }
 
     @Test
@@ -61,14 +61,14 @@ class VoiceCommandNormalizerTest {
 
     @Test
     fun naturalMusicAndYoutubePhrasesResolveToApprovedActions() {
-        assertEquals(VoiceCommandAction.MUSIC_ON, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Джарвис, включи музыку")))
+        assertEquals(VoiceCommandAction.MUSIC_ON, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Братуха, включи музыку")))
         assertEquals(VoiceCommandAction.YOUTUBE_ON, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Включи ютуб")))
     }
 
     @Test
     fun stripsWakeWordBeforeResolvingNaturalCommand() {
-        assertEquals("включить музыку", VoiceCommandNormalizer.normalize("Джарвис, включи музыку"))
-        assertEquals(VoiceCommandAction.MUSIC_ON, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Джарвис, включи музыку")))
+        assertEquals("включить музыку", VoiceCommandNormalizer.normalize("Братуха, включи музыку"))
+        assertEquals(VoiceCommandAction.MUSIC_ON, VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize("Братуха, включи музыку")))
     }
 
     @Test
@@ -128,7 +128,7 @@ class AddedMusicVoiceCommandsTest {
 
     @Test fun naturalTrackPhrasesResolveToTheSameMediaActions() {
         listOf(
-            "Джарвис, следующая песня",
+            "Братуха, следующая песня",
             "Следующий трек",
             "Переключи песню вперёд",
             "Включи следующую песню"
@@ -137,7 +137,7 @@ class AddedMusicVoiceCommandsTest {
                 VoiceCommandRouter.resolve(VoiceCommandNormalizer.normalize(phrase)))
         }
         listOf(
-            "Джарвис, предыдущая песня",
+            "Братуха, предыдущая песня",
             "Предыдущий трек",
             "Верни предыдущую песню",
             "Переключи песню назад"

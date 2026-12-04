@@ -141,7 +141,11 @@ class VoiceListeningService : Service() {
                 acquire()
             }
             audio.startRecording()
-            updateNotification("Слушаю слово «Джарвис». $bluetoothRoute")
+            check(audio.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
+                "Android не запустил запись с микрофона"
+            }
+            val activeRoute = BluetoothMicRouter.confirmActiveRoute(audio)
+            updateNotification("Слушаю слово «Джарвис». $bluetoothRoute $activeRoute")
             val pcm = ShortArray(FRAME_SIZE)
             while (running.get()) {
                 var offset = 0

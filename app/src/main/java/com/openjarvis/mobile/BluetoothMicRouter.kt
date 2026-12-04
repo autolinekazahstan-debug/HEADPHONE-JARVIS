@@ -7,8 +7,9 @@ import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.AudioRecord
 import android.os.Build
+import android.os.SystemClock
 
-/** Best-effort Bluetooth SCO/BLE headset microphone routing. */
+/** Best-effort Bluetooth SCO/BLE headset microphone routing with post-start verification. */
 object BluetoothMicRouter {
     private var previousMode: Int? = null
     private var communicationDeviceSet = false
@@ -26,32 +27,35 @@ object BluetoothMicRouter {
             audio.mode = AudioManager.MODE_IN_COMMUNICATION
             if (Build.VERSION.SDK_INT >= 31) {
                 val output = audio.availableCommunicationDevices.firstOrNull {
-                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                        it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
                 }
-                if (output != null) communicationDeviceSet = audio.setCommunicationDevice(output)
+                if (output != null) {
+                    communicationDeviceSet = audio.setCommunicationDevice(output)
+                }
             } else {
                 audio.startBluetoothSco()
                 audio.isBluetoothScoOn = true
                 legacyScoStarted = true
             }
-            // SCO/BLE routing is asynchronous on many Android builds.
+
+            // The route switch is asynchronous on many Android builds.
             var btInput: AudioDeviceInfo? = null
-            for (attempt in 0 until 15) {
-                btInput = audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull {
-                    it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
-                        (Build.VERSION.SDK_INT >= 31 && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
-                }
+            val deadline = SystemClock.elapsedRealtime() + 2_000L
+            while (SystemClock.elapsedRealtime() < deadline) {
+                btInput = audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull(::isBluetoothInput)
                 if (btInput != null) break
                 Thread.sleep(100)
             }
             val input = btInput ?: run {
                 release(context)
-                return "Bluetooth-микрофон не появился после переключения; используется микрофон телефона."
+                return "Bluetooth-микрофон не появился; используется микрофон телефона."
             }
-            if (recorder.setPreferredDevice(input)) "Выбран микрофон Bluetooth-гарнитуры."
-            else {
+            if (recorder.setPreferredDevice(input)) {
+                "Выбран вход Bluetooth-гарнитуры; проверяю фактический маршрут."
+            } else {
                 release(context)
-                "Android не подтвердил Bluetooth-вход; используется микрофон телефона."
+                "Android не принял Bluetooth-вход; используется микрофон телефона."
             }
         } catch (_: SecurityException) {
             release(context)
@@ -60,6 +64,36 @@ object BluetoothMicRouter {
             release(context)
             "Не удалось переключить Bluetooth-микрофон; используется микрофон телефона."
         }
+    }
+
+    /** Call only after AudioRecord.startRecording(); reports the route Android actually selected. */
+    fun confirmActiveRoute(recorder: AudioRecord): String {
+        val deadline = SystemClock.elapsedRealtime() + 1_500L
+        var routed: AudioDeviceInfo? = null
+        while (SystemClock.elapsedRealtime() < deadline) {
+            routed = runCatching { recorder.routedDevice }.getOrNull()
+            if (routed != null) break
+            Thread.sleep(100)
+        }
+        return when {
+            routed != null && isBluetoothInput(routed) ->
+                "Фактический микрофон: Bluetooth-гарнитура."
+            routed != null ->
+                "Bluetooth-вход не активен; фактический микрофон: ${deviceLabel(routed)}."
+            else ->
+                "Android не сообщил активный аудиовход; проверь микрофон гарнитуры."
+        }
+    }
+
+    private fun isBluetoothInput(device: AudioDeviceInfo): Boolean =
+        device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+            (Build.VERSION.SDK_INT >= 31 && device.type == AudioDeviceInfo.TYPE_BLE_HEADSET)
+
+    private fun deviceLabel(device: AudioDeviceInfo): String = when (device.type) {
+        AudioDeviceInfo.TYPE_BUILTIN_MIC -> "телефон"
+        AudioDeviceInfo.TYPE_WIRED_HEADSET -> "проводная гарнитура"
+        AudioDeviceInfo.TYPE_USB_HEADSET -> "USB-гарнитура"
+        else -> "другое устройство"
     }
 
     @Suppress("DEPRECATION")

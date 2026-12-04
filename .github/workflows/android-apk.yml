@@ -1,0 +1,102 @@
+name: Android APK
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/android-apk.yml"
+      - "app/src/main/**"
+      - "app/src/test/**"
+      - "app/build.gradle.kts"
+      - "gradle/libs.versions.toml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/android-apk.yml"
+      - "app/src/main/**"
+      - "app/src/test/**"
+      - "app/build.gradle.kts"
+      - "gradle/libs.versions.toml"
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Install required Android SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort | tail -n 1)"
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Verify pinned Russian Denis CC0 voice files
+        run: |
+          set -euo pipefail
+          REVISION="cf910fb59f1d79ab3b625a63993a108751c6c25d"
+          BASE="https://huggingface.co/rhasspy/piper-voices/resolve/$REVISION/ru/ru_RU/denis/medium"
+          mkdir -p /tmp/denis-voice-check
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/ru_RU-denis-medium.onnx" -o /tmp/denis-voice-check/voice.onnx
+          curl --fail --location --retry 3 --retry-delay 2 "$BASE/MODEL_CARD" -o /tmp/denis-voice-check/MODEL_CARD
+          test "$(stat -c '%s' /tmp/denis-voice-check/voice.onnx)" = "63221984"
+          echo "0fdddcfaf23c01e9804bab8004e7d725  /tmp/denis-voice-check/voice.onnx" | md5sum --check -
+          test "$(stat -c '%s' /tmp/denis-voice-check/MODEL_CARD)" = "418"
+          echo "73e83feade9efaf4a342c62c0d84cae0  /tmp/denis-voice-check/MODEL_CARD" | md5sum --check -
+          grep -qi "rdh base model" /tmp/denis-voice-check/MODEL_CARD
+          grep -qi "CC0" /tmp/denis-voice-check/MODEL_CARD
+
+      - name: Verify pinned Denis TTS archive
+        run: |
+          set -euo pipefail
+          URL="https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-ru_RU-denis-medium.tar.bz2"
+          curl --fail --location --retry 3 --retry-delay 2 "$URL" -o /tmp/denis-voice-check/denis.tar.bz2
+          test "$(stat -c '%s' /tmp/denis-voice-check/denis.tar.bz2)" = "67190991"
+          echo "efa4c18e0b5e32b81d1b6df36b9d312831e5d545200e27848ef926a4cd930300  /tmp/denis-voice-check/denis.tar.bz2" | sha256sum --check -
+          bzip2 -t /tmp/denis-voice-check/denis.tar.bz2
+
+      - name: Download pinned sherpa-onnx Android runtime
+        run: bash scripts/fetch_sherpa_onnx.sh
+
+      - name: Bundle Russian offline speech recognition into APK
+        run: bash scripts/fetch_russian_asr_model.sh
+
+      - name: Run JVM unit tests
+        run: gradle --no-daemon testDebugUnitTest
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenJarvis-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

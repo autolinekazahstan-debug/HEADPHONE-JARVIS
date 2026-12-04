@@ -216,11 +216,45 @@ class SherpaOfflineTts(context: Context) {
     @Volatile private var activeTrack: AudioTrack? = null
     @Volatile private var phonemizerInitialized = false
 
+    /** Copies the pinned, verified Russian voice and its phoneme dictionary from APK assets. */
+    @Synchronized
+    fun installBundledModel(): Boolean {
+        if (isReady()) return true
+        val assetRoot = "models/tts/vits-piper-ru_RU-denis-medium"
+        val tempDir = java.io.File(modelDir.parentFile, modelDir.name + ".bundled-install")
+        val backupDir = java.io.File(modelDir.parentFile, modelDir.name + ".previous")
+        tempDir.deleteRecursively()
+        check(tempDir.mkdirs() || tempDir.isDirectory) { "Не удалось подготовить встроенный русский голос" }
+        try {
+            for (name in listOf("ru_RU-denis-medium.onnx", "tokens.txt", "MODEL_CARD")) {
+                appContext.assets.open("$assetRoot/$name").use { input ->
+                    java.io.File(tempDir, name).outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+            check(java.io.File(tempDir, "ru_RU-denis-medium.onnx").length() == 63_221_984L) { "Встроенная модель Denis имеет неожиданный размер" }
+            check(java.io.File(tempDir, "tokens.txt").length() > 500L) { "Встроенный словарь фонем Denis неполон" }
+            val card = java.io.File(tempDir, "MODEL_CARD").readText(Charsets.UTF_8)
+            check(card.contains("rdh base model", ignoreCase = true) && card.contains("CC0")) { "Не подтверждена лицензия CC0 русского голоса" }
+            modelDir.parentFile?.mkdirs()
+            backupDir.deleteRecursively()
+            if (modelDir.exists()) check(modelDir.renameTo(backupDir)) { "Не удалось сохранить предыдущий русский голос" }
+            if (!tempDir.renameTo(modelDir)) {
+                if (backupDir.exists()) backupDir.renameTo(modelDir)
+                error("Не удалось установить встроенный русский голос")
+            }
+            backupDir.deleteRecursively()
+            return isReady()
+        } catch (error: Throwable) {
+            tempDir.deleteRecursively()
+            throw error
+        }
+    }
+
     fun isReady(): Boolean {
         val voice = java.io.File(modelDir, "ru_RU-denis-medium.onnx")
         val tokens = java.io.File(modelDir, "tokens.txt")
         val modelCard = java.io.File(modelDir, "MODEL_CARD")
-        if (!voice.isFile || voice.length() != 63_221_984L || !tokens.isFile || tokens.length() <= 1000L || !modelCard.isFile) {
+        if (!voice.isFile || voice.length() != 63_221_984L || !tokens.isFile || tokens.length() <= 500L || !modelCard.isFile) {
             return false
         }
         val license = runCatching { modelCard.readText(Charsets.UTF_8) }.getOrDefault("")

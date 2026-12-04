@@ -232,6 +232,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private fun prepareBundledAsr() {
         if (offlineAsr.isReady()) {
             modelInstallStatus = offlineModelsStatus()
+            prepareBundledTts()
             return
         }
         modelInstallBusy = true

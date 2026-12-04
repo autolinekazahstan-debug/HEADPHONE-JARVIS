@@ -14,6 +14,7 @@ object BluetoothMicRouter {
     private var previousMode: Int? = null
     private var communicationDeviceSet = false
     private var legacyScoStarted = false
+    private var selectedCommunicationAddress: String? = null
 
     @Suppress("DEPRECATION")
     @Synchronized
@@ -30,9 +31,16 @@ object BluetoothMicRouter {
                     it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
                         it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
                 }
-                if (output != null) {
-                    communicationDeviceSet = audio.setCommunicationDevice(output)
+                if (output == null) {
+                    release(context)
+                    return "Android не видит Bluetooth-гарнитуру как устройство связи; используется микрофон телефона."
                 }
+                communicationDeviceSet = audio.setCommunicationDevice(output)
+                if (!communicationDeviceSet) {
+                    release(context)
+                    return "Android не переключил аудиосвязь на Bluetooth; используется микрофон телефона."
+                }
+                selectedCommunicationAddress = output.address.takeIf { it.isNotBlank() }
             } else {
                 audio.startBluetoothSco()
                 audio.isBluetoothScoOn = true
@@ -41,9 +49,13 @@ object BluetoothMicRouter {
 
             // The route switch is asynchronous on many Android builds.
             var btInput: AudioDeviceInfo? = null
-            val deadline = SystemClock.elapsedRealtime() + 2_000L
+            val deadline = SystemClock.elapsedRealtime() + 5_000L
             while (SystemClock.elapsedRealtime() < deadline) {
-                btInput = audio.getDevices(AudioManager.GET_DEVICES_INPUTS).firstOrNull(::isBluetoothInput)
+                val bluetoothInputs = audio.getDevices(AudioManager.GET_DEVICES_INPUTS)
+                    .filter(::isBluetoothInput)
+                btInput = selectedCommunicationAddress?.let { address ->
+                    bluetoothInputs.firstOrNull { it.address == address }
+                } ?: bluetoothInputs.firstOrNull()
                 if (btInput != null) break
                 Thread.sleep(100)
             }
@@ -111,5 +123,6 @@ object BluetoothMicRouter {
         previousMode = null
         communicationDeviceSet = false
         legacyScoStarted = false
+        selectedCommunicationAddress = null
     }
 }

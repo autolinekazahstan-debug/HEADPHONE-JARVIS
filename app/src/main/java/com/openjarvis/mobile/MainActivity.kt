@@ -462,7 +462,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
 
     private fun openBluetoothSettings() {
         runCatching { startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)) }
-            .onSuccess { respond("Открываю настройки Bluetooth. Подключи автомобильную магнитолу.") }
+            .onSuccess { respond("Открываю настройки Bluetooth. Подключи Bluetooth-гарнитуру.") }
             .onFailure { respond("Не удалось открыть настройки Bluetooth") }
     }
 

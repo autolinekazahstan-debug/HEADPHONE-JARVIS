@@ -515,7 +515,7 @@ class VoiceListeningService : Service() {
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "CAR JARVIS VOICE", NotificationManager.IMPORTANCE_LOW))
+            manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "HEADPHONE JARVIS", NotificationManager.IMPORTANCE_LOW))
         }
     }
 

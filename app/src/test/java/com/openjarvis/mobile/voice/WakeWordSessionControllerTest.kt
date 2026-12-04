@@ -8,7 +8,7 @@ class WakeWordSessionControllerTest {
     @Test
     fun wakeWordOpensSessionAndFirstCommandKeepsItActive() {
         val controller = WakeWordSessionController(commandWindowMs = 10_000L)
-        val wake = controller.onUtterance("Джарвис!", 1_000L)
+        val wake = controller.onUtterance("Братуха!", 1_000L)
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED, wake.type)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
 
@@ -22,7 +22,7 @@ class WakeWordSessionControllerTest {
     fun severalCommandsAreAcceptedWithoutRepeatingWakeWord() {
         val controller = WakeWordSessionController()
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
-            controller.onUtterance("Привет, Джарвис", 1_000L).type)
+            controller.onUtterance("Привет, Братуха", 1_000L).type)
         assertEquals("включи youtube",
             controller.onUtterance("Включи YouTube", 2_000L).command)
         assertEquals("увеличь громкость",
@@ -33,7 +33,7 @@ class WakeWordSessionControllerTest {
     @Test
     fun commandRefreshesTwoMinuteInactivityDeadline() {
         val controller = WakeWordSessionController()
-        controller.onUtterance("Jarvis", 1_000L)
+        controller.onUtterance("Братуха", 1_000L)
         controller.onUtterance("Включи музыку", 5_000L)
         assertEquals(WakeWordSessionController.EventType.WAITING, controller.tick(124_999L).type)
         assertEquals(WakeWordSessionController.EventType.COMMAND_WINDOW_EXPIRED, controller.tick(125_000L).type)
@@ -44,13 +44,13 @@ class WakeWordSessionControllerTest {
     fun greetingBeforeRussianWakeWordOpensSession() {
         val controller = WakeWordSessionController()
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
-            controller.onUtterance("Привет, Джарвис!", 500L).type)
+            controller.onUtterance("Привет, Братуха!", 500L).type)
     }
 
     @Test
     fun greetingBeforeLatinJarvisAndCommandExecutesInOnePhrase() {
         val controller = WakeWordSessionController()
-        val event = controller.onUtterance("Привет, Jarvis, включи музыку", 500L)
+        val event = controller.onUtterance("Привет, Братуха, включи музыку", 500L)
         assertEquals(WakeWordSessionController.EventType.COMMAND_READY, event.type)
         assertEquals("включи музыку", event.command)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
@@ -60,13 +60,13 @@ class WakeWordSessionControllerTest {
     fun latinJarvisAloneOpensSession() {
         val controller = WakeWordSessionController()
         assertEquals(WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
-            controller.onUtterance("Jarvis", 500L).type)
+            controller.onUtterance("Братуха", 500L).type)
     }
 
     @Test
     fun wakeWordAndCommandInOnePhraseAreSupported() {
         val controller = WakeWordSessionController()
-        val event = controller.onUtterance("Джарвис, включи музыку!", 500L)
+        val event = controller.onUtterance("Братуха, включи музыку!", 500L)
         assertEquals(WakeWordSessionController.EventType.COMMAND_READY, event.type)
         assertEquals("включи музыку", event.command)
         assertEquals(WakeWordSessionController.State.WAITING_FOR_COMMAND, controller.state)
@@ -122,7 +122,7 @@ class WakeWordSessionControllerTest {
         val controller = WakeWordSessionController()
         assertEquals(
             WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
-            controller.onUtterance("Привет, Джарвис", 1_000L).type
+            controller.onUtterance("Привет, Братуха", 1_000L).type
         )
 
         // The service handles the rest phrase by resetting the session, not stopping
@@ -131,7 +131,7 @@ class WakeWordSessionControllerTest {
         assertEquals(WakeWordSessionController.State.IDLE, controller.state)
         assertEquals(
             WakeWordSessionController.EventType.WAKE_WORD_DETECTED,
-            controller.onUtterance("Привет, Джарвис", 5_000L).type
+            controller.onUtterance("Привет, Братуха", 5_000L).type
         )
         val command = controller.onUtterance("Включи музыку", 6_000L)
         assertEquals(WakeWordSessionController.EventType.COMMAND_READY, command.type)
